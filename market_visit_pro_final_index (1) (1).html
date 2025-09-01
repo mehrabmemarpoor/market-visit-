@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>اپ مارکت ویزیت — Pro++ Final</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b1b3b" />
+  <!-- Bootstrap RTL + Chart.js + XLSX -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{
+      --navy:#0b1b3b; --navy-2:#0f2550; --navy-3:#0f1833; --ink:#0f1730;
+      --gold:#f5c34b; --gold-2:#e8b23c; --muted:#c6d0e1; --line:#263354;
+    }
+    body{ background: linear-gradient(180deg,var(--navy) 0%, var(--navy-2) 220px, var(--ink) 221px, var(--ink) 100%); color:#f6f8fc; }
+    .navbar{ background: linear-gradient(90deg,var(--navy),#0e1f44); border-bottom:1px solid rgba(245,195,75,.25); }
+    .navbar-brand{ font-weight:800; color:#fff; }
+    .badge-gold{ background: rgba(245,195,75,.12); color: var(--gold); border:1px solid rgba(245,195,75,.35); }
+
+    .card{ border-radius:16px; border:1px solid rgba(245,195,75,.18); background: var(--navy-3); color:#eaf0ff;
+           box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04); }
+    .card-header{ background: linear-gradient(180deg,#0f2148,#0d1a39); border-bottom:1px solid rgba(245,195,75,.25);
+                  color: var(--gold); font-weight:800; }
+
+    .form-control, .form-select, textarea{ background:#0e1732; border:1px solid #253054; color:#eaf0ff; }
+    .form-control:focus, .form-select:focus, textarea:focus{ box-shadow:0 0 0 .25rem rgba(245,195,75,.25); border-color: var(--gold); }
+
+    /* Navy–Gold Table Theme */
+    .table-navy{ --bs-table-bg: #0f1833; --bs-table-color: #eaf0ff; --bs-table-border-color: #263354; }
+    .table-navy thead th{ background:#0f2148 !important; color:#f7e9c4 !important; border-color:#394a7a !important; position:sticky; top:0; z-index:1; }
+    .table-navy tbody tr{ transition: background .15s ease; }
+    .table-navy tbody tr:hover{ background: rgba(245,195,75,.06); }
+    .table-navy td, .table-navy th{ border-color:#263354 !important; }
+    .table-navy .form-control{ background:#0f1a38; border-color:#2b3a67; color:#fff; }
+    .table-navy input[type="checkbox"]{ width:18px; height:18px; accent-color: var(--gold); cursor:pointer; }
+
+    .btn-gold{ background: var(--gold); color:#1a1a1a; font-weight:700; border: none; }
+    .btn-gold:hover{ background: var(--gold-2); }
+    .btn-outline-gold{ border-color: var(--gold); color: var(--gold); }
+    .btn-outline-gold:hover{ background: var(--gold); color:#1a1a1a; }
+
+    .hidden{ display:none !important; }
+    .sticky-top-nav{ position: sticky; top: 0; z-index: 1030; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top-nav">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="switchSection('form')">
+        <span class="badge badge-gold rounded-pill">Pro++</span>
+        اپ مارکت ویزیت — تم سرمه‌ای–طلایی
+      </a>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-gold" onclick="switchSection('form')">📋 فرم</button>
+        <button class="btn btn-gold" onclick="switchSection('admin')">📊 مدیریت</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4">
+    <!-- FORM SECTION -->
+    <section id="formSection">
+      <form id="visitForm" class="needs-validation" novalidate>
+        <!-- Visit Day/Date/Time -->
+        <div class="card mb-3">
+          <div class="card-header">روز ویزیت و ساعت ورود/خروج</div>
+          <div class="card-body row g-3">
+            <div class="col-md-3">
+              <label class="form-label">روز ویزیت</label>
+              <select class="form-select" name="visit_day" required>
+                <option value="">انتخاب کنید…</option>
+                <option>شنبه</option><option>یکشنبه</option><option>دوشنبه</option>
+                <option>سه‌شنبه</option><option>چهارشنبه</option><option>پنجشنبه</option><option>جمعه</option>
+              </select>
+              <div class="invalid-feedback">روز را انتخاب کنید.</div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">تاریخ بازدید</label>
+              <input type="date" class="form-control" name="visit_date" required>
+              <div class="invalid-feedback">تاریخ را وارد کنید.</div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">ساعت ورود</label>
+              <input type="time" class="form-control" name="checkin_time" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">ساعت خروج</label>
+              <input type="time" class="form-control" name="checkout_time">
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Store Info -->
+        <div class="card mb-3">
+          <div class="card-header">1. اطلاعات پایه فروشگاه</div>
+          <div class="card-body row g-3">
+            <div class="col-md-6"><label class="form-label">نام فروشگاه / هایپرمارکت</label><input class="form-control" name="store_name" required></div>
+            <div class="col-md-6"><label class="form-label">کد مشتری (در سیستم)</label><input class="form-control" name="customer_code"></div>
+            <div class="col-md-6"><label class="form-label">نام صاحب فروشگاه / مدیر</label><input class="form-control" name="owner_name"></div>
+            <div class="col-md-6"><label class="form-label">شماره تماس</label><input class="form-control" name="phone" type="tel"></div>
+            <div class="col-12"><label class="form-label">آدرس</label><input class="form-control" name="address"></div>
+            <div class="col-12">
+              <label class="form-label">نوع فروشگاه</label>
+              <select class="form-select" name="store_type">
+                <option value="">—</option><option>سوپرمارکت</option><option>هایپر</option><option>خرده‌فروشی</option><option>عمده‌فروشی</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Visitor Info -->
+        <div class="card mb-3">
+          <div class="card-header">2. اطلاعات ویزیتور</div>
+          <div class="card-body row g-3">
+            <div class="col-md-6"><label class="form-label">نام ویزیتور</label><input class="form-control" name="visitor_name" required></div>
+            <div class="col-md-6"><label class="form-label">کد پرسنلی</label><input class="form-control" name="personnel_code"></div>
+          </div>
+        </div>
+
+        <!-- 3. Products & Shelves -->
+        <div class="card mb-3">
+          <div class="card-header">3. وضعیت کالا و قفسه‌ها</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">موجودی کالاهای اصلی (تعداد / وضعیت)</label><textarea class="form-control" name="main_inventory" rows="3"></textarea></div>
+              <div class="col-md-6"><label class="form-label">تاریخ انقضا بررسی شد؟</label><select class="form-select" name="expiry_checked"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+            </div>
+            <hr class="my-3">
+
+            <h6 class="fw-bold">. موجودی فعلی فروشگاه — محصولات لبنی</h6>
+            <div class="text-warning small mb-2">در هر قلم فقط تیک‌های A / B / C ثبت می‌شود.</div>
+            <div class="table-responsive">
+              <table class="table table-bordered table-navy align-middle" data-products-table="dairy">
+                <thead>
+                  <tr>
+                    <th>نام محصول</th><th>A</th><th>B</th><th>C</th>
+                    <th>نام محصول</th><th>A</th><th>B</th><th>C</th>
+                    <th>نام محصول</th><th>A</th><th>B</th><th>C</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>پنیر روزانه</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>پنیر گاو خندان</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>مایع دست دورتو</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                  </tr>
+                  <tr>
+                    <td>شیر روزانه</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>پنیر کیبی تک نفره</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>مایع ظرف دورتو</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                  </tr>
+                  <tr>
+                    <td>پنیر کیبی خامه</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>پنیر کیبی یونانی</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>مایع لباس دورتو</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                  </tr>
+                  <tr>
+                    <td>پنیر کیبی لبنه</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>برنج</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td colspan="4"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h6 class="fw-bold mt-4">محصولات پروتئینی</h6>
+            <div class="table-responsive">
+              <table class="table table-bordered table-navy align-middle" data-products-table="protein">
+                <thead>
+                  <tr>
+                    <th>نام محصول</th><th>A</th><th>B</th><th>C</th>
+                    <th>نام محصول</th><th>A</th><th>B</th><th>C</th>
+                    <th>نام محصول</th><th>A</th><th>B</th><th>C</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>دمس</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>پنیر پیتزا سایر</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>نرم کننده پرژک</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                  </tr>
+                  <tr>
+                    <td>الکا</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>پنیر پیتزا ۲k</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>شامپو پرژک</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                  </tr>
+                  <tr>
+                    <td>میکائیلیان</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td>خمیر پیتزا</td><td class="text-center"><input type="checkbox" data-a></td><td class="text-center"><input type="checkbox" data-b></td><td class="text-center"><input type="checkbox" data-c></td>
+                    <td colspan="4"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="row g-3 mt-1">
+              <div class="col-md-6"><label class="form-label">کمبود یا کسری کالا</label><textarea class="form-control" name="shortage"></textarea></div>
+              <div class="col-md-3"><label class="form-label">وضعیت چیدمان</label><select class="form-select" name="shelf_status"><option value="">—</option><option>مرتب</option><option>نامرتب</option><option>نیاز به بهبود</option></select></div>
+              <div class="col-md-3"><label class="form-label">توان خرید مشتری</label><select class="form-select" name="customer_power"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+              <div class="col-12"><label class="form-label">جایگاه رقبا (برندهای دیگر در قفسه)</label><textarea class="form-control" name="competitor_shelf"></textarea></div>
+              <div class="col-md-3"><label class="form-label">دکوراسیون و آراستگی فروشگاه</label><select class="form-select" name="decoration"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Orders -->
+        <div class="card mb-3">
+          <div class="card-header">4. سفارش‌گیری</div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-navy align-middle" id="orderTable">
+                <thead><tr><th>نام کالا</th><th>تعداد</th><th>قیمت واحد</th><th>مبلغ کل</th><th>حذف</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-outline-gold" id="btnAddOrder">+ افزودن ردیف</button>
+            <div class="mt-3 fw-bold">جمع کل سفارش: <span id="orderGrand">0</span></div>
+            <div class="row g-3 mt-2">
+              <div class="col-md-4"><label class="form-label">تخفیف‌ها / پروموشن‌ها اعمال شد؟</label><select class="form-select" name="promo_applied"><option value="">—</option><option>بله</option><option>خیر</option></select><input class="form-control mt-2" name="promo_notes" placeholder="توضیحات…"></div>
+              <div class="col-md-4"><label class="form-label">شرایط پرداخت</label><select class="form-select" name="payment_terms"><option value="">—</option><option>نقد</option><option>چک</option><option>اعتباری</option></select></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Marketing -->
+        <div class="card mb-3">
+          <div class="card-header">5. فعالیت‌های بازاریابی</div>
+          <div class="card-body row g-3">
+            <div class="col-md-3"><label class="form-label">نصب/تعویض استند یا پوستر</label><select class="form-select" name="stand_changed"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+            <div class="col-md-3"><label class="form-label">پروموشن حضوری (سمپلینگ)</label><select class="form-select" name="promo_instore"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+            <div class="col-md-3"><label class="form-label">ارائه هدیه تبلیغاتی</label><select class="form-select" name="gift_given"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+            <div class="col-md-3"><label class="form-label">نوع هدیه</label><input class="form-control" name="gift_type"></div>
+            <div class="col-12"><label class="form-label">ثبت عکس از قفسه‌ها / تبلیغات</label><input class="form-control" type="file" name="photos" accept="image/*" multiple></div>
+          </div>
+        </div>
+
+        <!-- 6. Evaluation -->
+        <div class="card mb-3">
+          <div class="card-header">6. ارزیابی همکاری فروشگاه</div>
+          <div class="card-body row g-3">
+            <div class="col-md-4"><label class="form-label">میزان همکاری صاحب فروشگاه با سوپروایزر</label><select class="form-select" name="cooperation"><option value="">—</option><option>خیلی خوب</option><option>متوسط</option><option>ضعیف</option></select></div>
+            <div class="col-md-4"><label class="form-label">علاقه‌مندی به محصولات جدید</label><select class="form-select" name="interest_new"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+            <div class="col-md-4"><label class="form-label">از نحوه توزیع و پخش راضی هستید؟</label><select class="form-select" name="satisfaction_distribution"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+            <div class="col-md-6"><label class="form-label">مشکلات یا اعتراضات مشتری</label><textarea class="form-control" name="customer_issues"></textarea></div>
+            <div class="col-md-3"><label class="form-label">ویزیتور سرکشی می‌کند؟</label><select class="form-select" name="visitor_routine"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+            <div class="col-md-3"><label class="form-label">چند روز یکبار؟</label><input type="number" class="form-control" name="visit_interval_days" min="0" step="1"></div>
+            <div class="col-md-3"><label class="form-label">از برخورد ویزیتور راضی هستید؟</label><select class="form-select" name="visitor_manners"><option value="">—</option><option>بله</option><option>خیر</option></select></div>
+          </div>
+        </div>
+
+        <!-- 7. Competitors -->
+        <div class="card mb-3">
+          <div class="card-header">7. گزارش رقبا</div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-navy align-middle" id="competitorTable">
+                <thead><tr><th>محصول رقیب</th><th>قیمت</th><th>پروموشن</th><th>توضیحات</th><th>حذف</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-outline-gold" id="btnAddCompetitor">+ افزودن ردیف</button>
+            <div class="mt-3"><label class="form-label">توضیحات تکمیلی</label><textarea class="form-control" name="competitor_notes"></textarea></div>
+          </div>
+        </div>
+
+        <!-- 8. Summary -->
+        <div class="card mb-3">
+          <div class="card-header">8. جمع‌بندی ویزیتور</div>
+          <div class="card-body row g-3">
+            <div class="col-md-6"><label class="form-label">مشکلات مشاهده‌شده</label><textarea class="form-control" name="issues_observed"></textarea></div>
+            <div class="col-md-6"><label class="form-label">پیشنهادات جهت بهبود فروش</label><textarea class="form-control" name="improvement_suggestions"></textarea></div>
+            <div class="col-md-4"><label class="form-label">امضا ویزیتور (نام)</label><input class="form-control" name="visitor_signature"></div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-center">
+          <button type="submit" class="btn btn-gold px-4">✅ ثبت فرم</button>
+          <span id="statusText" class="ms-2 text-success"></span>
+          <button type="button" class="btn btn-outline-gold" id="btnDownloadManifest">دانلود manifest</button>
+          <button type="button" class="btn btn-outline-gold" id="btnDownloadSW">دانلود service worker</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ADMIN SECTION -->
+    <section id="adminSection" class="hidden">
+      <div class="card mb-3">
+        <div class="card-header">پنل مدیریت</div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3"><label class="form-label">فیلتر بر اساس نام ویزیتور</label><input id="filterVisitor" class="form-control" placeholder="مثلاً: احمد"></div>
+            <div class="col-md-3"><label class="form-label">فیلتر بر اساس فروشگاه</label><input id="filterStore" class="form-control" placeholder="نام فروشگاه"></div>
+            <div class="col-md-3"><label class="form-label">از تاریخ</label><input id="filterFrom" type="date" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label">تا تاریخ</label><input id="filterTo" type="date" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label">روز ویزیت</label>
+              <select id="filterDay" class="form-select">
+                <option value="">همه</option><option>شنبه</option><option>یکشنبه</option><option>دوشنبه</option>
+                <option>سه‌شنبه</option><option>چهارشنبه</option><option>پنجشنبه</option><option>جمعه</option>
+              </select>
+            </div>
+            <div class="col-md-9 d-flex align-items-end gap-2">
+              <button class="btn btn-outline-gold" id="btnExportCSV">دانلود CSV</button>
+              <button class="btn btn-outline-gold" id="btnExportXLSX">دانلود Excel</button>
+              <button class="btn btn-outline-danger ms-auto" id="btnClear">حذف همه داده‌ها</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-striped table-navy align-middle" id="visitsTable">
+              <thead><tr><th>#</th><th>فروشگاه</th><th>ویزیتور</th><th>تاریخ</th><th>ساعت ورود</th><th>ساعت خروج</th><th>جمع سفارش</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <hr>
+          <h6 class="fw-bold mb-3">نمودارها</h6>
+          <div class="row g-4">
+            <div class="col-12"><canvas id="chartVisitors" height="120"></canvas></div>
+            <div class="col-12"><canvas id="chartStores" height="120"></canvas></div>
+            <div class="col-12"><canvas id="chartProducts" height="120"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+// ===== PWA Register =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
+}
+
+// ===== Helpers =====
+const $ = (s, el=document)=>el.querySelector(s);
+const $$ = (s, el=document)=>Array.from(el.querySelectorAll(s));
+function toNum(v){ const n = parseFloat(v); return isNaN(n)?0:n; }
+function switchSection(w){ $('#formSection').classList.toggle('hidden', w!=='form'); $('#adminSection').classList.toggle('hidden', w!=='admin'); if(w==='admin') renderAdmin(); }
+
+// ===== Orders Table =====
+const orderBody = $('#orderTable tbody');
+$('#btnAddOrder').addEventListener('click', ()=>addOrderRow());
+function addOrderRow(data={name:'', qty:'', price:''}){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td><input class="form-control" placeholder="نام کالا" value="${data.name||''}"></td>
+    <td style="max-width:140px"><input type="number" min="0" step="1" class="form-control" placeholder="تعداد" value="${data.qty||''}"></td>
+    <td style="max-width:160px"><input type="number" min="0" step="0.01" class="form-control" placeholder="قیمت واحد" value="${data.price||''}"></td>
+    <td class="line-total">0</td>
+    <td><button type="button" class="btn btn-sm btn-outline-danger btn-del">حذف</button></td>`;
+  orderBody.appendChild(tr);
+  recalcOrder();
+}
+orderBody.addEventListener('input', e=>{ if(e.target.tagName==='INPUT') recalcOrder(); });
+orderBody.addEventListener('click', e=>{ if(e.target.classList.contains('btn-del')){ e.target.closest('tr').remove(); recalcOrder(); } });
+function recalcOrder(){
+  let grand=0; $$('#orderTable tbody tr').forEach(tr=>{ const [name, qtyEl, priceEl] = tr.querySelectorAll('input'); const line = toNum(qtyEl.value)*toNum(priceEl.value); tr.querySelector('.line-total').textContent = line.toFixed(2); grand += line; });
+  $('#orderGrand').textContent = grand.toFixed(2);
+}
+addOrderRow();
+
+// ===== Competitors Table =====
+const compBody = $('#competitorTable tbody');
+$('#btnAddCompetitor').addEventListener('click', ()=>addCompRow());
+function addCompRow(data={product:'', price:'', promo:'', notes:''}){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+  <td><input class="form-control" placeholder="نام محصول" value="${data.product||''}"></td>
+  <td style="max-width:160px"><input type="number" min="0" step="0.01" class="form-control" placeholder="قیمت" value="${data.price||''}"></td>
+  <td><input class="form-control" placeholder="پروموشن" value="${data.promo||''}"></td>
+  <td><input class="form-control" placeholder="توضیحات" value="${data.notes||''}"></td>
+  <td><button type="button" class="btn btn-sm btn-outline-danger btn-del">حذف</button></td>`;
+  compBody.appendChild(tr);
+}
+compBody.addEventListener('click', e=>{ if(e.target.classList.contains('btn-del')) e.target.closest('tr').remove(); });
+addCompRow();
+
+// ===== Products (A/B/C checkboxes) =====
+function collectProducts(){
+  const all=[]; $$('table[data-products-table]').forEach(tbl=>{
+    const category = tbl.getAttribute('data-products-table');
+    $$('tbody tr', tbl).forEach(tr=>{
+      const tds = Array.from(tr.children);
+      for (let i=0; i<tds.length; i+=4){
+        const nameCell = tds[i]; if (!nameCell || !nameCell.textContent.trim()) continue;
+        const a = tds[i+1]?.querySelector('input')?.checked || false;
+        const b = tds[i+2]?.querySelector('input')?.checked || false;
+        const c = tds[i+3]?.querySelector('input')?.checked || false;
+        all.push({ category, product: nameCell.textContent.trim(), A:a, B:b, C:c });
+      }
+    });
+  }); return all;
+}
+
+// ===== Save Form =====
+const statusText = $('#statusText');
+$('#visitForm').addEventListener('submit', (e)=>{
+  e.preventDefault(); if (!e.target.checkValidity()){ e.stopPropagation(); e.target.classList.add('was-validated'); return; }
+  const fd = new FormData(e.target); const data = Object.fromEntries(fd.entries());
+  data.orders = $$('#orderTable tbody tr').map(tr=>{ const [nameEl, qtyEl, priceEl] = tr.querySelectorAll('input'); const qty = toNum(qtyEl.value), price = toNum(priceEl.value); return { name: nameEl.value.trim(), qty, price, total: qty*price }; }).filter(r=>r.name||r.qty||r.price);
+  data.order_total = data.orders.reduce((s,r)=>s+r.total,0);
+  data.competitors = $$('#competitorTable tbody tr').map(tr=>{ const [pEl, priceEl, promoEl, notesEl] = tr.querySelectorAll('input'); return { product: pEl.value.trim(), price: toNum(priceEl.value), promo: (promoEl.value||'').trim(), notes: (notesEl.value||'').trim() }; }).filter(r=>r.product||r.price||r.promo||r.notes);
+  data.products = collectProducts();
+  const list = JSON.parse(localStorage.getItem('visits') || '[]'); list.push(data); localStorage.setItem('visits', JSON.stringify(list));
+  statusText.textContent = '✅ فرم ذخیره شد.'; statusText.classList.add('text-success'); statusText.classList.remove('text-danger');
+  e.target.reset(); orderBody.innerHTML=''; addOrderRow(); compBody.innerHTML=''; addCompRow(); e.target.classList.remove('was-validated'); recalcOrder();
+});
+
+// ===== Admin Filters + Table + Charts =====
+let chartVisitors, chartStores, chartProducts;
+['filterVisitor','filterStore','filterFrom','filterTo','filterDay'].forEach(id=>{ document.getElementById(id).addEventListener('input', renderAdmin); document.getElementById(id).addEventListener('change', renderAdmin); });
+function inDateRange(dateStr, fromStr, toStr){ if (!dateStr) return true; const d = new Date(dateStr); if (fromStr){ const f = new Date(fromStr); if (d < f) return false; } if (toStr){ const t = new Date(toStr); if (d > t) return false; } return true; }
+function renderAdmin(){
+  const visits = JSON.parse(localStorage.getItem('visits') || '[]');
+  const fVisitor = $('#filterVisitor').value.trim(); const fStore = $('#filterStore').value.trim(); const fFrom = $('#filterFrom').value; const fTo = $('#filterTo').value; const fDay = $('#filterDay').value;
+  const filtered = visits.filter(v=>{ const visitor=(v.visitor_name||''); const store=(v.store_name||''); const date=(v.visit_date||''); const day=(v.visit_day||''); const okVisitor=!fVisitor||visitor.includes(fVisitor); const okStore=!fStore||store.includes(fStore); const okDate=inDateRange(date,fFrom,fTo); const okDay=!fDay||day===fDay; return okVisitor&&okStore&&okDate&&okDay; });
+
+  const tbody = $('#visitsTable tbody'); tbody.innerHTML='';
+  filtered.forEach((v,i)=>{ const tr=document.createElement('tr'); tr.innerHTML = `<td>${i+1}</td><td>${v.store_name||''}</td><td>${v.visitor_name||''}</td><td>${v.visit_date||''}</td><td>${v.checkin_time||''}</td><td>${v.checkout_time||''}</td><td>${Number(v.order_total||0).toFixed(2)}</td>`; tbody.appendChild(tr); });
+
+  const perVisitor = {}; const storeShare = {}; const abc = {A:0,B:0,C:0};
+  filtered.forEach(v=>{ const visitor=v.visitor_name||'—'; const store=v.store_name||'—'; perVisitor[visitor]=(perVisitor[visitor]||0)+1; const ticks=(v.products||[]).reduce((s,p)=>s+(p.A?1:0)+(p.B?1:0)+(p.C?1:0),0); storeShare[store]=(storeShare[store]||0)+ticks; (v.products||[]).forEach(p=>{ if(p.A)abc.A++; if(p.B)abc.B++; if(p.C)abc.C++; }); });
+
+  const makeBar = (ctxId, labels, data, label) => { const ctx = document.getElementById(ctxId); if (ctx._chart) ctx._chart.destroy(); ctx._chart = new Chart(ctx, { type:'bar', data:{ labels, datasets:[{ label, data }] }, options:{ responsive:true, plugins:{ legend:{ display:true } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } } }); };
+  makeBar('chartVisitors', Object.keys(perVisitor), Object.values(perVisitor), 'تعداد ویزیت‌ها به تفکیک ویزیتور');
+  makeBar('chartStores', Object.keys(storeShare), Object.values(storeShare), 'سهم هر مغازه از محصولات (تعداد تیک‌ها)');
+  makeBar('chartProducts', ['A','B','C'], [abc.A, abc.B, abc.C], 'مجموع وضعیت محصولات');
+}
+
+// ===== Export (CSV / Excel) =====
+function exportCSV(data){ const rows=[]; const header = Object.keys(data[0] || {نمونه:''}); rows.push(header.join(',')); data.forEach(obj=>{ const line = header.map(k=> JSON.stringify(obj[k] ?? "")).join(','); rows.push(line); }); const blob = new Blob([rows.join('\n')], {type:'text/csv;charset=utf-8;'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'visits.csv'; a.click(); URL.revokeObjectURL(a.href); }
+function flattenVisits(list){ return list.map(v=> ({ store: v.store_name||'', visitor: v.visitor_name||'', visit_day: v.visit_day||'', date: v.visit_date||'', checkin: v.checkin_time||'', checkout: v.checkout_time||'', order_total: (v.order_total||0), products_count: (v.products||[]).length })); }
+$('#btnExportCSV').addEventListener('click', ()=>{ const visits = JSON.parse(localStorage.getItem('visits') || '[]'); exportCSV(flattenVisits(visits)); });
+$('#btnExportXLSX').addEventListener('click', ()=>{ try{ const visits = JSON.parse(localStorage.getItem('visits') || '[]'); const data = flattenVisits(visits); const wb = XLSX.utils.book_new(); const ws = XLSX.utils.json_to_sheet(data); XLSX.utils.book_append_sheet(wb, ws, 'Visits'); const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'}); const blob = new Blob([wbout], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='visits.xlsx'; a.click(); URL.revokeObjectURL(a.href); }catch(e){ alert('خطا در ساخت Excel. از CSV استفاده کنید.'); } });
+$('#btnClear').addEventListener('click', ()=>{ if (confirm('همه داده‌ها حذف شود؟')) { localStorage.removeItem('visits'); renderAdmin(); } });
+
+// ===== Quick Downloaders (Manifest & SW) =====
+const manifestContent = {
+  name: 'اپ مارکت ویزیت', short_name: 'MarketVisit', start_url: './index.html', display: 'standalone', background_color: '#0b1b3b', theme_color: '#0b1b3b', icons:[ {src:'icons/icon-192.png',sizes:'192x192',type:'image/png'}, {src:'icons/icon-512.png',sizes:'512x512',type:'image/png'} ]
+};
+const swContent = `const CACHE_NAME='market-visit-pro-final-v1';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css','https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS)))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k))))) });
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(fr=>{try{const u=new URL(e.request.url); if(e.request.method==='GET'&&(u.origin===location.origin||u.hostname.includes('cdn.jsdelivr.net'))){const cl=fr.clone(); caches.open(CACHE_NAME).then(c=>c.put(e.request,cl));}}catch{} return fr;}).catch(()=>caches.match('./index.html'))))});`;
+
+function downloadTextFile(filename, text){ const blob = new Blob([text], {type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); URL.revokeObjectURL(a.href); }
+$('#btnDownloadManifest').addEventListener('click', ()=> downloadTextFile('manifest.webmanifest', JSON.stringify(manifestContent, null, 2)) );
+$('#btnDownloadSW').addEventListener('click', ()=> downloadTextFile('sw.js', swContent) );
+</script>
+</body>
+</html>
